@@ -128,14 +128,14 @@ export async function checkDuplicate(
   )
   if (fpMatch.length > 0) return { isDuplicate: true, isFingerprintAbuse: true }
 
-  // Check IP — max 2 per 24h
+  // Check IP — max 10 per 24h during testing (lower to 2 before full launch)
   const oneDayAgo = new Date(Date.now() - 86_400_000).toISOString()
   const ipCountRes = await fetch(restUrl('crack_attempts', `ip_hash=eq.${encodeURIComponent(ipHash)}&created_at=gte.${oneDayAgo}&select=id`), {
     method: 'HEAD',
     headers: { ...supabaseHeaders(), 'Prefer': 'count=exact' },
   })
   const ipCount = parseInt(ipCountRes.headers.get('content-range')?.split('/')[1] ?? '0')
-  if (ipCount >= 2) return { isDuplicate: true, isFingerprintAbuse: false }
+  if (ipCount >= 10) return { isDuplicate: true, isFingerprintAbuse: false }
 
   return { isDuplicate: false, isFingerprintAbuse: false }
 }
