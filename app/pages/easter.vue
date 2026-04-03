@@ -1,5 +1,32 @@
 <template>
   <div>
+
+    <!-- ─── LIMIT REACHED MODAL ─── -->
+    <Transition name="fade">
+      <div v-if="showLimitModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" @click="showLimitModal = false" />
+        <!-- Modal -->
+        <div class="relative bg-neutral-900 border border-white/10 rounded-3xl p-8 max-w-sm w-full text-center shadow-[0_0_80px_rgba(234,179,8,0.2)] z-10">
+          <div class="text-5xl mb-4">🥚</div>
+          <h2 class="font-clash text-2xl font-semibold text-white mb-2">Daily Limit Reached</h2>
+          <p class="text-neutral-400 text-sm mb-4 leading-relaxed">
+            You've used your {{ cracksPerDay }} crack{{ cracksPerDay > 1 ? 's' : '' }} for today. Come back when your window resets.
+          </p>
+          <!-- Countdown -->
+          <div class="bg-black/40 border border-white/8 rounded-2xl px-6 py-4 mb-6">
+            <p class="text-xs text-neutral-500 uppercase tracking-widest mb-1">Resets in</p>
+            <p class="font-mono text-3xl font-bold text-campaign">{{ limitCountdown }}</p>
+          </div>
+          <!-- Referral nudge -->
+          <p class="text-neutral-500 text-xs mb-5">Share your link — when a friend claims their prize, you unlock a <span class="text-campaign font-semibold">free bonus crack</span>.</p>
+          <button @click="showLimitModal = false" class="w-full bg-campaign hover:bg-campaign/90 text-black font-clash font-semibold py-3 rounded-xl transition-colors">
+            Got it
+          </button>
+        </div>
+      </div>
+    </Transition>
+
     <!-- ─── HERO SECTION ─── -->
     <section id="crack" class="relative overflow-hidden py-16 md:py-28 bg-[#0B0B0B]">
       <!-- Radial glow behind egg -->
@@ -613,6 +640,26 @@ function prizeListCardClass(tier: number) {
 
 type State = 'gate' | 'cracking' | 'revealed'
 const state = ref<State>('gate')
+const showLimitModal = ref(false)
+const limitCountdown = ref('')
+const cracksPerDay = ref(2)
+let limitTimer: ReturnType<typeof setInterval> | null = null
+
+function startLimitCountdown() {
+  // Reset at next midnight UTC
+  const now = new Date()
+  const nextMidnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1))
+  function update() {
+    const diff = nextMidnight.getTime() - Date.now()
+    if (diff <= 0) { limitCountdown.value = '00:00:00'; return }
+    const h = Math.floor(diff / 3600000)
+    const m = Math.floor((diff % 3600000) / 60000)
+    const s = Math.floor((diff % 60000) / 1000)
+    limitCountdown.value = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+  }
+  update()
+  limitTimer = setInterval(update, 1000)
+}
 
 const email = ref('')
 const gdprConsent = ref(false)
@@ -747,9 +794,15 @@ async function submitCrack() {
     ])
 
     if ('error' in res) {
-      serverError.value = res.error
       loading.value = false
       state.value = 'gate'
+      const msg = res.error
+      if (msg.includes('already used') || msg.includes('already cracked') || msg.includes('limit')) {
+        showLimitModal.value = true
+        startLimitCountdown()
+      } else {
+        serverError.value = msg
+      }
       return
     }
 
@@ -940,4 +993,6 @@ useHead({
 .crack-line { stroke-dasharray: 200; animation: crackAppear 0.6s ease-out 0.3s both; }
 .crack-line-2 { stroke-dasharray: 200; animation: crackAppear 0.6s ease-out 0.7s both; }
 .prize-reveal { animation: prizeReveal 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+.fade-enter-active, .fade-leave-active { transition: opacity 0.25s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>
