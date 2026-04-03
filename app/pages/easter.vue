@@ -179,8 +179,16 @@
               </div>
 
               <!-- ── CRACKING ANIMATION ── -->
-              <div v-if="state === 'cracking'" class="rounded-3xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-2xl px-8 py-12 text-center">
-                <svg viewBox="0 0 200 240" class="w-28 h-36 mx-auto mb-6 egg-cracking drop-shadow-[0_0_40px_rgba(234,179,8,0.6)]">
+              <div v-if="state === 'cracking'" class="rounded-3xl border border-campaign/30 bg-neutral-900 shadow-[0_0_80px_rgba(234,179,8,0.25)] px-8 py-12 text-center overflow-hidden relative">
+                <!-- Glow pulse background -->
+                <div class="absolute inset-0 bg-campaign/5 animate-pulse pointer-events-none rounded-3xl" />
+                <!-- Floating sparkles -->
+                <div class="absolute top-4 left-6 text-campaign text-xl animate-bounce" style="animation-delay:0.1s">✨</div>
+                <div class="absolute top-8 right-8 text-campaign text-lg animate-bounce" style="animation-delay:0.4s">⭐</div>
+                <div class="absolute bottom-8 left-8 text-campaign text-lg animate-bounce" style="animation-delay:0.7s">✨</div>
+                <div class="absolute bottom-6 right-6 text-campaign text-xl animate-bounce" style="animation-delay:0.2s">⭐</div>
+                <!-- Cracking egg SVG -->
+                <svg viewBox="0 0 200 240" class="w-32 h-40 mx-auto mb-4 egg-cracking drop-shadow-[0_0_50px_rgba(234,179,8,0.8)] relative z-10">
                   <defs>
                     <radialGradient id="eggG2" cx="35%" cy="30%" r="70%">
                       <stop offset="0%" stop-color="#fef08a" />
@@ -189,10 +197,22 @@
                     </radialGradient>
                   </defs>
                   <ellipse cx="100" cy="130" rx="78" ry="105" fill="url(#eggG2)" />
-                  <path d="M80 52 L100 78 L120 55 L132 88 L106 94 L118 125" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.95"/>
-                  <path d="M83 72 L72 93 L88 98" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+                  <!-- Main crack -->
+                  <path d="M80 52 L100 78 L120 55 L132 88 L106 94 L118 125" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.95" class="crack-line"/>
+                  <!-- Side crack -->
+                  <path d="M83 72 L72 93 L88 98" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8" class="crack-line"/>
+                  <!-- Extra crack lines -->
+                  <path d="M120 55 L138 65 L128 78" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.6" class="crack-line-2"/>
+                  <path d="M106 94 L95 110 L108 118" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.6" class="crack-line-2"/>
                 </svg>
-                <p class="font-clash text-lg font-semibold text-neutral-900 dark:text-white animate-pulse">Revealing your prize…</p>
+                <p class="font-clash text-xl font-semibold text-white relative z-10">Cracking your egg…</p>
+                <p class="text-campaign text-sm mt-2 animate-pulse relative z-10">Your prize is being revealed</p>
+                <!-- Progress dots -->
+                <div class="flex justify-center gap-2 mt-4 relative z-10">
+                  <div class="w-2 h-2 rounded-full bg-campaign animate-bounce" style="animation-delay:0s" />
+                  <div class="w-2 h-2 rounded-full bg-campaign animate-bounce" style="animation-delay:0.2s" />
+                  <div class="w-2 h-2 rounded-full bg-campaign animate-bounce" style="animation-delay:0.4s" />
+                </div>
               </div>
 
               <!-- ── PRIZE REVEALED ── -->
@@ -397,9 +417,9 @@
         </div>
 
         <!-- Hero prize cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-2xl mx-auto mb-5 reveal">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto mb-5 reveal">
           <!-- 50% Off -->
-          <div class="relative rounded-3xl overflow-hidden border border-campaign/40 bg-gradient-to-br from-campaign/12 via-campaign/6 to-transparent p-9 flex flex-col min-h-[220px]">
+          <div class="relative rounded-3xl overflow-hidden border border-campaign/40 bg-gradient-to-br from-campaign/12 via-campaign/6 to-transparent p-9 flex flex-col min-h-[200px]">
             <div class="absolute inset-0 pointer-events-none">
               <div class="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-28 bg-campaign/20 blur-[60px] rounded-full" />
             </div>
@@ -407,12 +427,24 @@
             <div class="text-white font-clash text-lg font-semibold z-10">Off Your Challenge</div>
           </div>
           <!-- 30% Off Reset -->
-          <div class="relative rounded-3xl overflow-hidden border border-green-500/30 bg-gradient-to-br from-green-500/12 via-green-500/6 to-transparent p-9 flex flex-col min-h-[220px]">
+          <div class="relative rounded-3xl overflow-hidden border border-green-500/30 bg-gradient-to-br from-green-500/12 via-green-500/6 to-transparent p-9 flex flex-col min-h-[200px]">
             <div class="absolute inset-0 pointer-events-none">
               <div class="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-28 bg-green-500/12 blur-[60px] rounded-full" />
             </div>
             <div class="font-clash text-7xl font-semibold text-green-300 leading-none mb-2 z-10">30%</div>
             <div class="text-white font-clash text-lg font-semibold z-10">Off Any Reset</div>
+          </div>
+          <!-- Free $5K Account (Ultra Rare) -->
+          <div class="relative rounded-3xl overflow-hidden border border-purple-500/40 bg-gradient-to-br from-purple-500/12 via-purple-500/6 to-transparent p-9 flex flex-col min-h-[200px]">
+            <div class="absolute inset-0 pointer-events-none">
+              <div class="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-28 bg-purple-500/20 blur-[60px] rounded-full" />
+            </div>
+            <div class="text-4xl mb-2 z-10">🥚</div>
+            <div class="font-clash text-2xl font-semibold text-purple-300 leading-tight mb-1 z-10">Free $5K</div>
+            <div class="text-white font-clash text-base font-semibold z-10">2-Phase Account</div>
+            <div class="mt-auto pt-3 z-10">
+              <span class="text-xs font-bold bg-purple-500/20 border border-purple-500/30 text-purple-300 rounded-full px-3 py-1 uppercase tracking-wider">Ultra Rare</span>
+            </div>
           </div>
         </div>
 
@@ -697,22 +729,27 @@ async function submitCrack() {
   }
 
   loading.value = true
+  state.value = 'cracking'
   try {
     const fingerprint = await getFingerprint()
-    const res = await $fetch<{ prize: PrizeResult; referral_code: string | null } | { error: string }>('/api/easter/crack', {
-      method: 'POST',
-      body: {
-        email: email.value.trim().toLowerCase(),
-        fingerprint,
-        gdpr_consent: gdprConsent.value,
-        ref: inboundRef.value ?? undefined,
-        is_referral_crack: hasReferralCredit.value,
-      },
-    })
+    const [res] = await Promise.all([
+      $fetch<{ prize: PrizeResult; referral_code: string | null } | { error: string }>('/api/easter/crack', {
+        method: 'POST',
+        body: {
+          email: email.value.trim().toLowerCase(),
+          fingerprint,
+          gdpr_consent: gdprConsent.value,
+          ref: inboundRef.value ?? undefined,
+          is_referral_crack: hasReferralCredit.value,
+        },
+      }),
+      new Promise(r => setTimeout(r, 2800)), // minimum animation duration
+    ])
 
     if ('error' in res) {
       serverError.value = res.error
       loading.value = false
+      state.value = 'gate'
       return
     }
 
@@ -725,9 +762,7 @@ async function submitCrack() {
     sessionStorage.removeItem('ty_ref')
     inboundRef.value = null
 
-    state.value = 'cracking'
     loading.value = false
-    await new Promise(r => setTimeout(r, 1800))
     prize.value = res.prize
     state.value = 'revealed'
     startCountdown()
@@ -877,9 +912,20 @@ useHead({
   80% { transform: rotate(5deg); }
 }
 @keyframes eggCrack {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  25% { transform: scale(1.06) rotate(-3deg); }
-  75% { transform: scale(1.06) rotate(3deg); }
+  0%   { transform: scale(1) rotate(0deg); }
+  10%  { transform: scale(1.08) rotate(-5deg); }
+  20%  { transform: scale(1.08) rotate(5deg); }
+  30%  { transform: scale(1.1) rotate(-6deg); }
+  40%  { transform: scale(1.1) rotate(6deg); }
+  50%  { transform: scale(1.12) rotate(-4deg); }
+  60%  { transform: scale(1.12) rotate(4deg); }
+  70%  { transform: scale(1.08) rotate(-3deg); }
+  85%  { transform: scale(1.08) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes crackAppear {
+  0%   { stroke-dashoffset: 200; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
 }
 @keyframes prizeReveal {
   0% { opacity: 0; transform: scale(0.85) translateY(16px); }
@@ -889,6 +935,8 @@ useHead({
 .animate-egg-float { animation: eggFloat 4s ease-in-out infinite; }
 .animate-egg-glow { animation: eggGlow 2s ease-in-out infinite; }
 .egg-wiggle { animation: eggWiggle 0.6s ease-in-out !important; }
-.egg-cracking { animation: eggCrack 0.35s ease-in-out infinite; }
+.egg-cracking { animation: eggCrack 0.5s ease-in-out infinite; }
+.crack-line { stroke-dasharray: 200; animation: crackAppear 0.6s ease-out 0.3s both; }
+.crack-line-2 { stroke-dasharray: 200; animation: crackAppear 0.6s ease-out 0.7s both; }
 .prize-reveal { animation: prizeReveal 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
 </style>
