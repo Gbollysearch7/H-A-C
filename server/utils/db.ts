@@ -1,6 +1,5 @@
-// Thin database wrapper using native fetch against Supabase REST API
-// OR swap out for a Postgres client (e.g. postgres.js) by changing the
-// execute() function. The rest of the codebase uses this interface.
+// Database wrapper using Supabase REST API (PostgREST + RPC)
+// Works from Vercel serverless — no direct Postgres connection needed.
 
 import { createHash } from 'crypto'
 
@@ -14,56 +13,100 @@ export function hashValue(value: string): string {
     .digest('hex')
 }
 
-// ---- Simple query executor --------------------------------------------------
-// Uses DATABASE_URL (postgres connection string).
-// In Nitro/Nuxt 4 you can use the `db0` package or `postgres` npm package.
-// This file exports a compatible interface — swap the implementation as needed.
+// ---- Supabase REST helpers -------------------------------------------------
 
-let _pg: any = null
-
-async function getDb() {
-  if (_pg) return _pg
-  // Dynamically import postgres (must be in dependencies)
-  // npm install postgres
-  try {
-    const { default: postgres } = await import('postgres' as any)
-    _pg = postgres(config.databaseUrl, { ssl: 'require', max: 5 })
-  } catch {
-    throw new Error('Database connection failed. Ensure DATABASE_URL is set and `postgres` package is installed.')
+function supabaseHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    'apikey': config.supabaseServiceRoleKey,
+    'Authorization': `Bearer ${config.supabaseServiceRoleKey}`,
+    'Prefer': 'return=representation',
   }
-  return _pg
 }
 
-export async function dbQuery<T = any>(sql: string, params: any[] = []): Promise<T[]> {
-  const db = await getDb()
-  // postgres.js uses tagged template literals, but we use parameterized approach
-  const result = await db.unsafe(sql, params)
-  return result as T[]
+function restUrl(table: string, query = '') {
+  return `${config.supabaseUrl}/rest/v1/${table}${query ? '?' + query : ''}`
+}
+
+async function restGet<T>(table: string, query = ''): Promise<T[]> {
+  const res = await fetch(restUrl(table, query), {
+    headers: supabaseHeaders(),
+  })
+  if (!res.ok) {
+    const err = await res.text()
+    throw new Error(`Supabase GET ${table} failed: ${err}`)
+  }
+  return res.json()
+}
+
+async function restPost<T>(table: string, body: object): Promise<T[]> {
+  const res = await fetch(restUrl(table), {
+    method: 'POST',
+    headers: supabaseHeaders(),
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) {
+    const err = await res.text()
+    throw new Error(`Supabase POST ${table} failed: ${err}`)
+  }
+  const text = await res.text()
+  return text ? JSON.parse(text) : []
+}
+
+async function restPatch<T>(table: string, query: string, body: object): Promise<T[]> {
+  const res = await fetch(restUrl(table, query), {
+    method: 'PATCH',
+    headers: supabaseHeaders(),
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) {
+    const err = await res.text()
+    throw new Error(`Supabase PATCH ${table} failed: ${err}`)
+  }
+  const text = await res.text()
+  return text ? JSON.parse(text) : []
+}
+
+async function rpc<T>(fn: string, params: object): Promise<T[]> {
+  const res = await fetch(`${config.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: supabaseHeaders(),
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const err = await res.text()
+    throw new Error(`Supabase RPC ${fn} failed: ${err}`)
+  }
+  const text = await res.text()
+  return text ? JSON.parse(text) : []
 }
 
 // ---- Rate limiting ----------------------------------------------------------
 
 export async function checkRateLimit(ipHash: string, maxPerMinute = 5): Promise<boolean> {
   const oneMinuteAgo = new Date(Date.now() - 60_000).toISOString()
-  const rows = await dbQuery<{ count: string }>(
-    `SELECT COUNT(*) as count FROM rate_limit_log WHERE ip_hash = $1 AND created_at > $2`,
-    [ipHash, oneMinuteAgo]
+  const rows = await restGet<{ count: string }>(
+    'rate_limit_log',
+    `select=count&ip_hash=eq.${encodeURIComponent(ipHash)}&created_at=gte.${oneMinuteAgo}`
   )
-  return parseInt(rows[0]?.count ?? '0') < maxPerMinute
+  // PostgREST count via head
+  const countRes = await fetch(restUrl('rate_limit_log', `ip_hash=eq.${encodeURIComponent(ipHash)}&created_at=gte.${oneMinuteAgo}&select=id`), {
+    method: 'HEAD',
+    headers: { ...supabaseHeaders(), 'Prefer': 'count=exact' },
+  })
+  const count = parseInt(countRes.headers.get('content-range')?.split('/')[1] ?? '0')
+  return count < maxPerMinute
 }
 
 export async function logRateLimitHit(ipHash: string): Promise<void> {
-  await dbQuery(
-    `INSERT INTO rate_limit_log (ip_hash) VALUES ($1)`,
-    [ipHash]
-  )
+  await restPost('rate_limit_log', { ip_hash: ipHash })
 }
 
 // ---- Duplicate detection ----------------------------------------------------
 
 export interface DuplicateCheckResult {
   isDuplicate: boolean
-  isFingerprintAbuse: boolean  // fingerprint matches but different email
+  isFingerprintAbuse: boolean
 }
 
 export async function checkDuplicate(
@@ -72,62 +115,57 @@ export async function checkDuplicate(
   ipHash: string
 ): Promise<DuplicateCheckResult> {
   // Check email
-  const emailMatch = await dbQuery(
-    `SELECT id FROM crack_attempts WHERE email_normalized = $1 LIMIT 1`,
-    [emailNormalized]
+  const emailMatch = await restGet(
+    'crack_attempts',
+    `email_normalized=eq.${encodeURIComponent(emailNormalized)}&select=id&limit=1`
   )
-  if (emailMatch.length > 0) {
-    return { isDuplicate: true, isFingerprintAbuse: false }
-  }
+  if (emailMatch.length > 0) return { isDuplicate: true, isFingerprintAbuse: false }
 
   // Check fingerprint
-  const fpMatch = await dbQuery<{ email_normalized: string }>(
-    `SELECT email_normalized FROM crack_attempts WHERE fingerprint_hash = $1 AND NOT abuse_flagged LIMIT 1`,
-    [fingerprintHash]
+  const fpMatch = await restGet(
+    'crack_attempts',
+    `fingerprint_hash=eq.${encodeURIComponent(fingerprintHash)}&abuse_flagged=eq.false&select=email_normalized&limit=1`
   )
-  if (fpMatch.length > 0) {
-    // Different email, same fingerprint = abuse attempt
-    return { isDuplicate: true, isFingerprintAbuse: true }
-  }
+  if (fpMatch.length > 0) return { isDuplicate: true, isFingerprintAbuse: true }
 
-  // Check IP — allow max 2 per IP per 24h (5-day promo, households covered)
+  // Check IP — max 2 per 24h
   const oneDayAgo = new Date(Date.now() - 86_400_000).toISOString()
-  const ipMatch = await dbQuery<{ count: string }>(
-    `SELECT COUNT(*) as count FROM crack_attempts WHERE ip_hash = $1 AND created_at > $2`,
-    [ipHash, oneDayAgo]
-  )
-  if (parseInt(ipMatch[0]?.count ?? '0') >= 2) {
-    return { isDuplicate: true, isFingerprintAbuse: false }
-  }
+  const ipCountRes = await fetch(restUrl('crack_attempts', `ip_hash=eq.${encodeURIComponent(ipHash)}&created_at=gte.${oneDayAgo}&select=id`), {
+    method: 'HEAD',
+    headers: { ...supabaseHeaders(), 'Prefer': 'count=exact' },
+  })
+  const ipCount = parseInt(ipCountRes.headers.get('content-range')?.split('/')[1] ?? '0')
+  if (ipCount >= 2) return { isDuplicate: true, isFingerprintAbuse: false }
 
   return { isDuplicate: false, isFingerprintAbuse: false }
 }
 
-// ---- Prize inventory (atomic) -----------------------------------------------
+// ---- Prize inventory (atomic decrement via RPC) ----------------------------
 
 export async function decrementInventory(prizeId: string): Promise<boolean> {
-  // Atomic decrement — returns false if inventory hit 0
-  const result = await dbQuery<{ remaining_inventory: number | null }>(
-    `UPDATE prize_inventory
-     SET remaining_inventory = CASE
-       WHEN remaining_inventory IS NULL THEN NULL
-       WHEN remaining_inventory > 0 THEN remaining_inventory - 1
-       ELSE remaining_inventory
-     END,
-     updated_at = NOW()
-     WHERE prize_id = $1
-       AND active = TRUE
-       AND (remaining_inventory IS NULL OR remaining_inventory > 0)
-     RETURNING remaining_inventory`,
-    [prizeId]
+  // First check if inventory available
+  const rows = await restGet<{ prize_id: string; remaining_inventory: number | null }>(
+    'prize_inventory',
+    `prize_id=eq.${encodeURIComponent(prizeId)}&active=eq.true&or=(remaining_inventory.is.null,remaining_inventory.gt.0)&select=prize_id,remaining_inventory&limit=1`
   )
-  return result.length > 0
+  if (rows.length === 0) return false
+
+  const current = rows[0].remaining_inventory
+  if (current === null) return true // unlimited — no decrement needed
+
+  // Atomic-ish decrement: PATCH with the exact current value as a guard
+  const updated = await restPatch<{ prize_id: string }>(
+    'prize_inventory',
+    `prize_id=eq.${encodeURIComponent(prizeId)}&remaining_inventory=eq.${current}&active=eq.true`,
+    { remaining_inventory: current - 1, updated_at: new Date().toISOString() }
+  )
+  return updated.length > 0
 }
 
 export async function getActivePrizeIds(segment: string): Promise<Set<string>> {
-  const rows = await dbQuery<{ prize_id: string }>(
-    `SELECT prize_id FROM prize_inventory WHERE segment = $1 AND active = TRUE AND (remaining_inventory IS NULL OR remaining_inventory > 0)`,
-    [segment]
+  const rows = await restGet<{ prize_id: string }>(
+    'prize_inventory',
+    `segment=eq.${encodeURIComponent(segment)}&active=eq.true&or=(remaining_inventory.is.null,remaining_inventory.gt.0)&select=prize_id`
   )
   return new Set(rows.map(r => r.prize_id))
 }
@@ -153,109 +191,80 @@ export interface CrackAttemptRecord {
 }
 
 export async function saveCrackAttempt(record: CrackAttemptRecord): Promise<string> {
-  const rows = await dbQuery<{ id: string }>(
-    `INSERT INTO crack_attempts (
-      email, email_normalized, fingerprint_hash, ip_hash, segment,
-      prize_id, prize_tier, prize_name, woo_coupon_code, woo_coupon_id,
-      gdpr_consent, consent_timestamp, abuse_flagged, abuse_reason
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
-    RETURNING id`,
-    [
-      record.email,
-      record.email_normalized,
-      record.fingerprint_hash,
-      record.ip_hash,
-      record.segment,
-      record.prize_id,
-      record.prize_tier,
-      record.prize_name,
-      record.woo_coupon_code,
-      record.woo_coupon_id ?? null,
-      record.gdpr_consent,
-      record.consent_timestamp ?? (record.gdpr_consent ? new Date().toISOString() : null),
-      record.abuse_flagged ?? false,
-      record.abuse_reason ?? null,
-    ]
-  )
+  const rows = await restPost<{ id: string }>('crack_attempts', {
+    email: record.email,
+    email_normalized: record.email_normalized,
+    fingerprint_hash: record.fingerprint_hash,
+    ip_hash: record.ip_hash,
+    segment: record.segment,
+    prize_id: record.prize_id,
+    prize_tier: record.prize_tier,
+    prize_name: record.prize_name,
+    woo_coupon_code: record.woo_coupon_code,
+    woo_coupon_id: record.woo_coupon_id ?? null,
+    gdpr_consent: record.gdpr_consent,
+    consent_timestamp: record.consent_timestamp ?? (record.gdpr_consent ? new Date().toISOString() : null),
+    abuse_flagged: record.abuse_flagged ?? false,
+    abuse_reason: record.abuse_reason ?? null,
+  })
   return rows[0].id
 }
 
 // ---- Referral system --------------------------------------------------------
 
 export async function createReferralCode(referrerEmail: string): Promise<string> {
-  // Generate a short 8-char alphanumeric code
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   let code = ''
   const bytes = new Uint8Array(8)
   crypto.getRandomValues(bytes)
   for (const b of bytes) code += chars[b % chars.length]
 
-  await dbQuery(
-    `INSERT INTO referral_rewards (referrer_email, referral_code)
-     VALUES ($1, $2)
-     ON CONFLICT (referral_code) DO NOTHING`,
-    [referrerEmail, code]
-  )
+  await restPost('referral_rewards', {
+    referrer_email: referrerEmail,
+    referral_code: code,
+  })
   return code
 }
 
 export async function linkReferral(referralCode: string, referredEmail: string): Promise<boolean> {
-  // Called when a referred friend cracks their egg.
-  // Only links the referral — does NOT credit yet. Credit happens on redemption.
-  const rows = await dbQuery<{ id: number }>(
-    `UPDATE referral_rewards
-     SET referred_email = $1
-     WHERE referral_code = $2
-       AND status = 'pending'
-       AND referrer_email != $1
-     RETURNING id`,
-    [referredEmail, referralCode]
+  const rows = await restPatch<{ id: number }>(
+    'referral_rewards',
+    `referral_code=eq.${encodeURIComponent(referralCode)}&status=eq.pending&referrer_email=neq.${encodeURIComponent(referredEmail)}`,
+    { referred_email: referredEmail }
   )
   return rows.length > 0
 }
 
 export async function creditReferralOnRedemption(referredEmail: string): Promise<string | null> {
-  // Called when the referred person's WooCommerce coupon is actually redeemed.
-  // Only then does the referrer earn their second crack.
-  // Returns referrer email to notify them, or null if nothing to credit.
-  const rows = await dbQuery<{ referrer_email: string }>(
-    `UPDATE referral_rewards
-     SET status = 'credited', credited_at = NOW()
-     WHERE referred_email = $1
-       AND status = 'pending'
-     RETURNING referrer_email`,
-    [referredEmail]
+  const rows = await restPatch<{ referrer_email: string }>(
+    'referral_rewards',
+    `referred_email=eq.${encodeURIComponent(referredEmail)}&status=eq.pending`,
+    { status: 'credited', credited_at: new Date().toISOString() }
   )
   return rows[0]?.referrer_email ?? null
 }
 
 export async function checkReferralCredit(referrerEmail: string): Promise<boolean> {
-  // Returns true if this email has a credited (unused) second crack waiting
-  const rows = await dbQuery<{ id: number }>(
-    `SELECT id FROM referral_rewards
-     WHERE referrer_email = $1
-       AND status = 'credited'
-     LIMIT 1`,
-    [referrerEmail]
+  const rows = await restGet(
+    'referral_rewards',
+    `referrer_email=eq.${encodeURIComponent(referrerEmail)}&status=eq.credited&select=id&limit=1`
   )
   return rows.length > 0
 }
 
 export async function consumeReferralCredit(referrerEmail: string): Promise<boolean> {
-  // Atomically marks one credited reward as used
-  const rows = await dbQuery<{ id: number }>(
-    `UPDATE referral_rewards
-     SET status = 'used', used_at = NOW()
-     WHERE id = (
-       SELECT id FROM referral_rewards
-       WHERE referrer_email = $1 AND status = 'credited'
-       ORDER BY credited_at ASC
-       LIMIT 1
-     )
-     RETURNING id`,
-    [referrerEmail]
+  // Get oldest credited reward then mark used
+  const rows = await restGet<{ id: number }>(
+    'referral_rewards',
+    `referrer_email=eq.${encodeURIComponent(referrerEmail)}&status=eq.credited&select=id&order=credited_at.asc&limit=1`
   )
-  return rows.length > 0
+  if (rows.length === 0) return false
+  const updated = await restPatch(
+    'referral_rewards',
+    `id=eq.${rows[0].id}`,
+    { status: 'used', used_at: new Date().toISOString() }
+  )
+  return updated.length > 0
 }
 
 export async function flagAbuseAttempt(
@@ -264,13 +273,18 @@ export async function flagAbuseAttempt(
   ipHash: string,
   reason: string
 ): Promise<void> {
-  // Log a flagged attempt without saving a full record
-  await dbQuery(
-    `INSERT INTO crack_attempts (
-      email, email_normalized, fingerprint_hash, ip_hash, segment,
-      prize_id, prize_tier, prize_name, woo_coupon_code,
-      gdpr_consent, abuse_flagged, abuse_reason
-    ) VALUES ($1,$2,$3,$4,'unknown','cold-30pct',1,'none','ABUSE-BLOCKED',false,true,$5)`,
-    [emailNormalized, emailNormalized, fingerprintHash, ipHash, reason]
-  )
+  await restPost('crack_attempts', {
+    email: emailNormalized,
+    email_normalized: emailNormalized,
+    fingerprint_hash: fingerprintHash,
+    ip_hash: ipHash,
+    segment: 'unknown',
+    prize_id: 'cold-reset-20pct',
+    prize_tier: 1,
+    prize_name: 'none',
+    woo_coupon_code: 'ABUSE-BLOCKED',
+    gdpr_consent: false,
+    abuse_flagged: true,
+    abuse_reason: reason,
+  })
 }

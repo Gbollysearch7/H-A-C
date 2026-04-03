@@ -444,17 +444,6 @@
           </div>
         </div>
 
-        <!-- Prizes grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-w-4xl mx-auto reveal">
-          <div v-for="perk in topPerks" :key="perk.label"
-            class="group relative rounded-2xl border border-white/8 bg-white/3 hover:border-campaign/40 hover:bg-campaign/5 transition-all duration-200 p-4">
-            <div class="absolute top-0 left-0 right-0 h-[2px] bg-campaign opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-t-2xl" />
-            <div class="text-2xl mb-2">{{ perk.icon }}</div>
-            <p class="font-clash text-sm font-semibold text-white leading-snug">{{ perk.label }}</p>
-            <p class="text-neutral-500 text-xs mt-1 leading-relaxed">{{ perk.sub }}</p>
-          </div>
-        </div>
-
         <p class="text-center text-xs text-neutral-600 mt-10">Every egg beats the public 20% floor — your prize is drawn the moment you crack. This vault closes without notice.</p>
       </Container>
     </section>
@@ -518,30 +507,6 @@ const tierLegend = [
   { label: 'Very Rare', color: TIER_COLORS[5] },
   { label: 'Ultra Rare', color: TIER_COLORS[6] },
   { label: 'Jackpot', color: TIER_COLORS[7] },
-]
-
-// Top perks for the "Win Up To" section (below jackpot)
-const topPerks = [
-  { label: 'Free $5K 2-Phase Account', sub: 'A full challenge — completely on us', icon: '🥚' },
-  { label: '50% Off $5K Challenge', sub: 'Pay just $19.50 instead of $39', icon: '🎯' },
-  { label: '50% Off $10K Challenge', sub: 'Pay just $39.50 instead of $79', icon: '🎯' },
-  { label: '40% Off $5K Challenge', sub: 'Save $15.60 at checkout', icon: '💛' },
-  { label: '40% Off $10K Challenge', sub: 'Save $31.60 at checkout', icon: '💛' },
-  { label: '$25K Challenge for $104', sub: 'Save $45 off standard price', icon: '📈' },
-  { label: '$50K Challenge for $174', sub: 'Save $75 off standard price', icon: '📈' },
-  { label: '$100K Challenge for $349', sub: 'Save $150 off standard price', icon: '🚀' },
-  { label: '30% Off Any Reset', sub: '7-day window to use it', icon: '🔄' },
-  { label: '20% Off Any Reset', sub: '7-day window to use it', icon: '🔄' },
-  { label: '25% Off Any 2-Phase Account', sub: 'All sizes, both phases', icon: '💰' },
-  { label: '20% Off Any Account', sub: 'All sizes and challenge types', icon: '💰' },
-  { label: '$10 Account Credit', sub: 'Applied directly to your account', icon: '💵' },
-  { label: '$20 Account Credit', sub: 'Applied directly to your account', icon: '💵' },
-  { label: '$30 Account Credit', sub: 'Applied directly to your account', icon: '💵' },
-  { label: '$50 Account Credit', sub: 'Applied directly to your account', icon: '💵' },
-  { label: '1-Phase $5K for $34', sub: 'Faster path to funded — save $15', icon: '⚡' },
-  { label: '1-Phase $10K for $66', sub: 'Save $29 off standard price', icon: '⚡' },
-  { label: 'Free Reset Voucher', sub: 'One free restart, any account', icon: '🎁' },
-  { label: 'Futures $5K for $99', sub: 'Save $50 on Futures Static', icon: '📊' },
 ]
 
 const faqs = [
