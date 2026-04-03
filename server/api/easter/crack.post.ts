@@ -149,6 +149,22 @@ export default defineEventHandler(async (event) => {
   // Generate referral code for this user (so they can invite friends)
   const referralCode = await createReferralCode(emailNormalized).catch(() => null)
 
+  // Add to Omnisend list (non-blocking)
+  const config2 = useRuntimeConfig()
+  if (config2.omnisendApiKey) {
+    fetch('https://api.omnisend.com/v3/contacts', {
+      method: 'POST',
+      headers: { 'X-API-KEY': config2.omnisendApiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailNormalized,
+        status: 'subscribed',
+        statusDate: new Date().toISOString(),
+        tags: ['hatch-a-chance-2026', `segment:${segment}`, `prize:${prize.id}`],
+        sendWelcomeEmail: false,
+      }),
+    }).catch(err => console.error('[Crack] Omnisend sync failed:', err))
+  }
+
   // Send prize email (non-blocking)
   sendPrizeEmail({
     email: emailNormalized,
