@@ -1,5 +1,3 @@
-import { dbQuery } from '../../../utils/db'
-
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
 
@@ -9,71 +7,58 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
 
-  const [
-    totalCracks,
-    cracksBySegment,
-    prizesByTier,
-    redemptionRate,
-    inventoryStatus,
-    jackpots,
-    abuseFlagged,
-  ] = await Promise.all([
-    // Total cracks
-    dbQuery<{ count: string }>(
-      `SELECT COUNT(*) as count FROM crack_attempts WHERE NOT abuse_flagged`
-    ),
+  const base = config.supabaseUrl
+  const key = config.supabaseServiceRoleKey
+  const headers = {
+    'apikey': key,
+    'Authorization': `Bearer ${key}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'count=exact',
+  }
 
-    // Cracks by segment
-    dbQuery<{ segment: string; count: string }>(
-      `SELECT segment, COUNT(*) as count FROM crack_attempts WHERE NOT abuse_flagged GROUP BY segment ORDER BY count DESC`
-    ),
-
-    // Prizes by tier
-    dbQuery<{ prize_tier: number; count: string }>(
-      `SELECT prize_tier, COUNT(*) as count FROM crack_attempts WHERE NOT abuse_flagged GROUP BY prize_tier ORDER BY prize_tier`
-    ),
-
-    // Redemption rate (redeemed / total)
-    dbQuery<{ total: string; redeemed: string }>(
-      `SELECT COUNT(*) as total, SUM(CASE WHEN redeemed THEN 1 ELSE 0 END) as redeemed FROM crack_attempts WHERE NOT abuse_flagged`
-    ),
-
-    // Remaining inventory per limited prize
-    dbQuery<{ prize_id: string; prize_name: string; segment: string; total_inventory: number | null; remaining_inventory: number | null; active: boolean }>(
-      `SELECT prize_id, prize_name, segment, total_inventory, remaining_inventory, active FROM prize_inventory WHERE total_inventory IS NOT NULL ORDER BY segment, prize_id`
-    ),
-
-    // Jackpot wins
-    dbQuery<{ count: string }>(
-      `SELECT COUNT(*) as count FROM crack_attempts WHERE prize_tier = 7 AND NOT abuse_flagged`
-    ),
-
-    // Abuse attempts
-    dbQuery<{ count: string }>(
-      `SELECT COUNT(*) as count FROM crack_attempts WHERE abuse_flagged`
-    ),
+  const [totalRes, segmentRes, tierRes, redemptionRes, inventoryRes, jackpotRes, abuseRes] = await Promise.all([
+    fetch(`${base}/rest/v1/crack_attempts?abuse_flagged=eq.false&select=id`, { method: 'HEAD', headers }),
+    fetch(`${base}/rest/v1/crack_attempts?abuse_flagged=eq.false&select=segment`, { headers }),
+    fetch(`${base}/rest/v1/crack_attempts?abuse_flagged=eq.false&select=prize_tier`, { headers }),
+    fetch(`${base}/rest/v1/crack_attempts?abuse_flagged=eq.false&select=redeemed`, { headers }),
+    fetch(`${base}/rest/v1/prize_inventory?total_inventory=not.is.null&select=prize_id,prize_name,segment,total_inventory,remaining_inventory,active&order=segment,prize_id`, { headers }),
+    fetch(`${base}/rest/v1/crack_attempts?prize_tier=eq.7&abuse_flagged=eq.false&select=id`, { method: 'HEAD', headers }),
+    fetch(`${base}/rest/v1/crack_attempts?abuse_flagged=eq.true&select=id`, { method: 'HEAD', headers }),
   ])
 
-  const total = parseInt(totalCracks[0]?.count ?? '0')
-  const redeemedCount = parseInt(redemptionRate[0]?.redeemed ?? '0')
-  const totalCount = parseInt(redemptionRate[0]?.total ?? '1')
+  const total = parseInt(totalRes.headers.get('content-range')?.split('/')[1] ?? '0')
+  const jackpots = parseInt(jackpotRes.headers.get('content-range')?.split('/')[1] ?? '0')
+  const abuseFlagged = parseInt(abuseRes.headers.get('content-range')?.split('/')[1] ?? '0')
+
+  const cracksRaw: { segment: string }[] = await segmentRes.json()
+  const tiersRaw: { prize_tier: number }[] = await tierRes.json()
+  const redemptionsRaw: { redeemed: boolean }[] = await redemptionRes.json()
+  const inventory: any[] = await inventoryRes.json()
+
+  const bySegment = cracksRaw.reduce((acc, r) => {
+    acc[r.segment] = (acc[r.segment] ?? 0) + 1
+    return acc
+  }, {} as Record<string, number>)
+
+  const byTier = tiersRaw.reduce((acc, r) => {
+    const k = `tier_${r.prize_tier}`
+    acc[k] = (acc[k] ?? 0) + 1
+    return acc
+  }, {} as Record<string, number>)
+
+  const redeemedCount = redemptionsRaw.filter(r => r.redeemed).length
+  const totalCount = redemptionsRaw.length
 
   return {
     summary: {
       total_cracks: total,
-      jackpot_wins: parseInt(jackpots[0]?.count ?? '0'),
-      abuse_attempts_blocked: parseInt(abuseFlagged[0]?.count ?? '0'),
+      jackpot_wins: jackpots,
+      abuse_attempts_blocked: abuseFlagged,
       redemption_rate: totalCount > 0 ? `${((redeemedCount / totalCount) * 100).toFixed(1)}%` : '0%',
     },
-    by_segment: cracksBySegment.reduce((acc, r) => {
-      acc[r.segment] = parseInt(r.count)
-      return acc
-    }, {} as Record<string, number>),
-    by_tier: prizesByTier.reduce((acc, r) => {
-      acc[`tier_${r.prize_tier}`] = parseInt(r.count)
-      return acc
-    }, {} as Record<string, number>),
-    inventory: inventoryStatus.map(r => ({
+    by_segment: bySegment,
+    by_tier: byTier,
+    inventory: inventory.map(r => ({
       prize_id: r.prize_id,
       prize_name: r.prize_name,
       segment: r.segment,
