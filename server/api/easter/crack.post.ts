@@ -82,7 +82,7 @@ export default defineEventHandler(async (event) => {
         return { prize: null, error: "No second crack available yet. Share your link to earn one!" }
       }
     } else {
-      return { prize: null, error: "You've already cracked your egg! Check your inbox." }
+      return { prize: null, error: "You've already used your crack for today. Your prize code is in your inbox — check it there. Share your referral link to unlock a second crack!" }
     }
   }
 

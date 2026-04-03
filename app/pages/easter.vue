@@ -771,6 +771,7 @@ async function submitCrack() {
   } catch (err: any) {
     serverError.value = err?.data?.message || 'Something went wrong. Please try again.'
     loading.value = false
+    state.value = 'gate'
   }
 }
 
