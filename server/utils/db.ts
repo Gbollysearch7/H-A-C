@@ -135,7 +135,7 @@ export async function checkDuplicate(
     headers: { ...supabaseHeaders(), 'Prefer': 'count=exact' },
   })
   const ipCount = parseInt(ipCountRes.headers.get('content-range')?.split('/')[1] ?? '0')
-  if (ipCount >= 10) return { isDuplicate: true, isFingerprintAbuse: false }
+  if (ipCount >= 2) return { isDuplicate: true, isFingerprintAbuse: false }
 
   return { isDuplicate: false, isFingerprintAbuse: false }
 }
