@@ -7,7 +7,7 @@
         <!-- Backdrop -->
         <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" @click="showLimitModal = false" />
         <!-- Modal -->
-        <div class="relative bg-neutral-900 border border-white/10 rounded-3xl p-8 max-w-sm w-full text-center shadow-[0_0_80px_rgba(234,179,8,0.2)] z-10">
+        <div class="relative bg-neutral-900 border border-white/10 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-[0_0_80px_rgba(234,179,8,0.2)] z-10">
           <div class="text-5xl mb-4">🥚</div>
           <h2 class="font-clash text-2xl font-semibold text-white mb-2">Daily Limit Reached</h2>
           <p class="text-neutral-400 text-sm mb-4 leading-relaxed">
@@ -28,7 +28,7 @@
     </Transition>
 
     <!-- ─── HERO SECTION ─── -->
-    <section id="crack" class="relative overflow-hidden py-16 md:py-28 bg-[#0B0B0B]">
+    <section id="crack" class="relative overflow-hidden py-12 md:py-28 bg-[#0B0B0B]">
       <!-- Radial glow behind egg -->
       <div class="absolute inset-0 -z-10 pointer-events-none">
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-campaign/10 blur-[120px]" />
@@ -60,25 +60,25 @@
 
           <!-- Chip badge -->
           <div class="inline-block">
-            <div class="rounded-full text-center bg-campaign text-black px-4 py-1.5 text-[10px] font-semibold tracking-[3px] uppercase transition-transform duration-300 hover:scale-105">
+            <div class="rounded-full text-center bg-campaign text-black px-3 py-1.5 text-[9px] sm:text-[10px] font-semibold tracking-[2px] sm:tracking-[3px] uppercase transition-transform duration-300 hover:scale-105 whitespace-nowrap">
               Easter Goodies Vault · Closes Without Notice
             </div>
           </div>
 
           <!-- Headline -->
-          <h1 class="font-clash text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold text-white leading-tight">
+          <h1 class="font-clash text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-semibold text-white leading-tight">
             One Crack.<br />
             <span class="text-campaign">Everyone Wins Something.</span>
           </h1>
 
-          <p class="text-lg md:text-xl text-neutral-400 leading-relaxed max-w-2xl mx-auto">
+          <p class="text-base md:text-xl text-neutral-400 leading-relaxed max-w-2xl mx-auto px-2">
             Enter your email, crack your Easter egg, and instantly reveal your prize.
             Your code lands in your inbox too — and it always beats our public deals.
           </p>
 
           <!-- Public codes reminder -->
-          <div class="flex flex-wrap justify-center gap-3">
-            <div class="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm">
+          <div class="flex flex-wrap justify-center gap-3 px-2">
+            <div class="inline-flex flex-wrap items-center justify-center gap-1.5 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm">
               <span class="text-neutral-400">Public floor:</span>
               <span class="font-mono font-bold text-campaign tracking-wider">EASTER20</span>
               <span class="text-neutral-500">&</span>
@@ -111,7 +111,7 @@
                 class="relative rounded-3xl overflow-hidden border border-white/10 bg-neutral-900 shadow-[0_0_80px_rgba(234,179,8,0.15)]"
               >
                 <!-- Blurred prize card underneath -->
-                <div class="px-8 py-10 blur-md select-none pointer-events-none" aria-hidden="true">
+                <div class="px-6 py-8 blur-md select-none pointer-events-none" aria-hidden="true">
                   <div class="text-center space-y-4">
                     <div class="inline-block bg-campaign/20 text-campaign text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       Very Rare
@@ -130,7 +130,7 @@
                 </div>
 
                 <!-- Overlay with egg + form -->
-                <div class="absolute inset-0 flex flex-col items-center justify-center bg-neutral-900/80 backdrop-blur-sm px-6 py-8">
+                <div class="absolute inset-0 flex flex-col items-center justify-center bg-neutral-900/80 backdrop-blur-sm px-4 sm:px-6 py-6 sm:py-8">
 
                   <!-- Animated egg -->
                   <div class="mb-5 cursor-pointer" @click="wiggleEgg">
@@ -206,7 +206,7 @@
               </div>
 
               <!-- ── CRACKING ANIMATION ── -->
-              <div v-if="state === 'cracking'" class="rounded-3xl border border-campaign/30 bg-neutral-900 shadow-[0_0_80px_rgba(234,179,8,0.25)] px-8 py-12 text-center overflow-hidden relative">
+              <div v-if="state === 'cracking'" class="rounded-3xl border border-campaign/30 bg-neutral-900 shadow-[0_0_80px_rgba(234,179,8,0.25)] px-6 sm:px-8 py-10 sm:py-12 text-center overflow-hidden relative">
                 <!-- Glow pulse background -->
                 <div class="absolute inset-0 bg-campaign/5 animate-pulse pointer-events-none rounded-3xl" />
                 <!-- Floating sparkles -->
@@ -253,7 +253,7 @@
                   {{ prize.tier_label }}
                 </div>
 
-                <div class="px-8 py-8 text-center space-y-5">
+                <div class="px-4 sm:px-8 py-6 sm:py-8 text-center space-y-4 sm:space-y-5">
                   <!-- Cracked egg with prize popping out -->
                 <div class="flex justify-center">
                   <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-[0_0_20px_rgba(234,179,8,0.5)]" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -276,7 +276,7 @@
                   </svg>
                 </div>
 
-                  <h2 class="font-clash text-2xl md:text-3xl font-semibold text-neutral-900 dark:text-white leading-tight">
+                  <h2 class="font-clash text-xl sm:text-2xl md:text-3xl font-semibold text-neutral-900 dark:text-white leading-tight">
                     {{ prize.display_text }}
                   </h2>
 
@@ -285,7 +285,7 @@
                     <p class="text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-2">Your code</p>
                     <button
                       @click="copyCode"
-                      class="w-full font-mono text-2xl font-bold tracking-[4px] bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 hover:border-campaign rounded-xl px-5 py-4 text-campaign transition-all flex items-center justify-center gap-3"
+                      class="w-full font-mono text-lg sm:text-2xl font-bold tracking-[2px] sm:tracking-[4px] bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 hover:border-campaign rounded-xl px-4 sm:px-5 py-4 text-campaign transition-all flex items-center justify-center gap-3"
                     >
                       {{ prize.code }}
                       <svg v-if="!codeCopied" class="w-4 h-4 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
@@ -306,7 +306,7 @@
                   </a>
 
                   <!-- Share row -->
-                  <div class="flex gap-2 pt-1">
+                  <div class="flex gap-1.5 sm:gap-2 pt-1">
                     <button @click="shareWhatsApp" class="flex-1 flex items-center justify-center gap-1.5 bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 rounded-xl py-2.5 text-sm font-medium text-[#25D366] transition-colors">
                       <IconBrandWhatsapp class="w-4 h-4" /> WhatsApp
                     </button>
@@ -354,7 +354,7 @@
             </div>
 
             <!-- Trust badges -->
-            <div class="flex flex-wrap justify-center gap-4 md:gap-8 text-sm text-neutral-400 pt-4">
+            <div class="flex flex-wrap justify-center gap-3 md:gap-8 text-xs sm:text-sm text-neutral-400 pt-4">
               <div class="flex items-center gap-2">
                 <IconCircleCheck class="w-5 h-5 text-campaign flex-shrink-0" />
                 <span>Everyone wins something</span>
@@ -363,7 +363,7 @@
                 <IconMail class="w-5 h-5 text-campaign flex-shrink-0" />
                 <span>Code sent to your inbox instantly</span>
               </div>
-              <div class="hidden sm:flex items-center gap-2">
+              <div class="flex items-center gap-2">
                 <IconShieldCheck class="w-5 h-5 text-campaign flex-shrink-0" />
                 <span>Prize always beats public deals</span>
               </div>
@@ -374,7 +374,7 @@
     </section>
 
     <!-- ─── REFERRAL CTA (persistent, visible to all) ─── -->
-    <section class="py-14 bg-white border-t border-black/5">
+    <section class="py-10 sm:py-14 bg-white border-t border-black/5">
       <Container>
         <div class="max-w-2xl mx-auto text-center space-y-5">
           <div class="inline-flex items-center gap-2 bg-campaign/10 border border-campaign/30 rounded-full px-4 py-1.5 text-xs font-semibold text-campaign uppercase tracking-wider">
@@ -444,9 +444,9 @@
         </div>
 
         <!-- Hero prize cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto mb-5 reveal">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 max-w-3xl mx-auto mb-5 reveal">
           <!-- 50% Off -->
-          <div class="relative rounded-3xl overflow-hidden border border-campaign/40 bg-gradient-to-br from-campaign/12 via-campaign/6 to-transparent p-9 flex flex-col min-h-[200px]">
+          <div class="relative rounded-3xl overflow-hidden border border-campaign/40 bg-gradient-to-br from-campaign/12 via-campaign/6 to-transparent p-7 sm:p-9 flex flex-col min-h-[160px] sm:min-h-[200px]">
             <div class="absolute inset-0 pointer-events-none">
               <div class="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-28 bg-campaign/20 blur-[60px] rounded-full" />
             </div>
@@ -454,7 +454,7 @@
             <div class="text-white font-clash text-lg font-semibold z-10">Off Your Challenge</div>
           </div>
           <!-- 30% Off Reset -->
-          <div class="relative rounded-3xl overflow-hidden border border-green-500/30 bg-gradient-to-br from-green-500/12 via-green-500/6 to-transparent p-9 flex flex-col min-h-[200px]">
+          <div class="relative rounded-3xl overflow-hidden border border-green-500/30 bg-gradient-to-br from-green-500/12 via-green-500/6 to-transparent p-7 sm:p-9 flex flex-col min-h-[160px] sm:min-h-[200px]">
             <div class="absolute inset-0 pointer-events-none">
               <div class="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-28 bg-green-500/12 blur-[60px] rounded-full" />
             </div>
@@ -462,7 +462,7 @@
             <div class="text-white font-clash text-lg font-semibold z-10">Off Any Reset</div>
           </div>
           <!-- Free $5K Account (Ultra Rare) -->
-          <div class="relative rounded-3xl overflow-hidden border border-purple-500/40 bg-gradient-to-br from-purple-500/12 via-purple-500/6 to-transparent p-9 flex flex-col min-h-[200px]">
+          <div class="relative rounded-3xl overflow-hidden border border-purple-500/40 bg-gradient-to-br from-purple-500/12 via-purple-500/6 to-transparent p-7 sm:p-9 flex flex-col min-h-[160px] sm:min-h-[200px] sm:col-span-2 md:col-span-1">
             <div class="absolute inset-0 pointer-events-none">
               <div class="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-28 bg-purple-500/20 blur-[60px] rounded-full" />
             </div>
@@ -477,7 +477,7 @@
 
         <!-- "And a lot more" landscape banner -->
         <div class="max-w-2xl mx-auto mb-6 reveal">
-          <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-r from-white/5 via-white/3 to-white/5 px-10 py-8 flex items-center justify-between gap-6">
+          <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-r from-white/5 via-white/3 to-white/5 px-6 sm:px-10 py-6 sm:py-8 flex items-center justify-between gap-6">
             <div class="absolute inset-0 pointer-events-none">
               <div class="absolute left-0 top-1/2 -translate-y-1/2 w-40 h-20 bg-campaign/8 blur-[50px] rounded-full" />
               <div class="absolute right-0 top-1/2 -translate-y-1/2 w-40 h-20 bg-purple-500/8 blur-[50px] rounded-full" />
