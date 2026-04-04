@@ -613,6 +613,7 @@ const allPrizes = [
   { id: 'free-5k',      name: 'Free $5K 2-Phase Account',        tier: 6, tier_label: 'Ultra Rare', inventory: 3  },
   { id: 'upsell-100k',  name: 'Step Up to $100K for $349',       tier: 4, tier_label: 'Rare',       inventory: 15 },
   { id: 'upsell-50k',   name: 'Step Up to $50K for $174',        tier: 4, tier_label: 'Rare',       inventory: 25 },
+  { id: 'cold-25pct',   name: '25% Off Any Account',             tier: 2, tier_label: 'Common+',    inventory: 80 },
   { id: 'upsell-25k',   name: 'Step Up to $25K for $104',        tier: 3, tier_label: 'Uncommon',   inventory: 90 },
   { id: 'upsell-10k',   name: 'Step Up to $10K for $55',         tier: 3, tier_label: 'Uncommon',   inventory: 60 },
   { id: '40pct-entry',  name: '40% Off $5K or $10K 2-Phase',     tier: 3, tier_label: 'Uncommon',   inventory: 70 },
