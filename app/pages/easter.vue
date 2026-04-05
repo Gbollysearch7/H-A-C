@@ -19,7 +19,7 @@
             <p class="font-mono text-3xl font-bold text-campaign">{{ limitCountdown }}</p>
           </div>
           <!-- Referral nudge -->
-          <p class="text-neutral-500 text-xs mb-5">Share your link — when a friend claims their prize, you unlock a <span class="text-campaign font-semibold">free bonus crack</span>.</p>
+          <p class="text-neutral-500 text-xs mb-5">Share your link. When a friend redeems their prize, you unlock a <span class="text-campaign font-semibold">free bonus crack</span>.</p>
           <button @click="showLimitModal = false" class="w-full bg-campaign hover:bg-campaign/90 text-black font-clash font-semibold py-3 rounded-xl transition-colors">
             Got it
           </button>
@@ -47,14 +47,14 @@
           <!-- Invited banner — shown when ?ref= is present -->
           <Transition name="slide-down">
             <div v-if="inboundRef" class="inline-flex items-center gap-2 bg-campaign/20 border border-campaign/40 rounded-full px-4 py-2 text-sm text-campaign font-medium mb-2">
-              <IconGift class="size-4 flex-shrink-0" /> A friend sent you this — your egg is waiting
+              <IconGift class="size-4 flex-shrink-0" /> A friend sent you this. Your egg is waiting.
             </div>
           </Transition>
 
           <!-- Second crack banner — shown when returning user has a credit -->
           <Transition name="slide-down">
             <div v-if="hasReferralCredit && state === 'gate'" class="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/30 rounded-full px-4 py-2 text-sm text-green-400 font-medium mb-2">
-              <IconRosetteDiscountCheck class="size-4 flex-shrink-0" /> You've earned a second crack — enter your email to claim it
+              <IconRosetteDiscountCheck class="size-4 flex-shrink-0" /> You've earned a second crack. Enter your email to claim it.
             </div>
           </Transition>
 
@@ -73,7 +73,7 @@
 
           <p class="text-base md:text-xl text-neutral-400 leading-relaxed max-w-2xl mx-auto px-2">
             Enter your email, crack your Easter egg, and instantly reveal your prize.
-            Your code lands in your inbox too — and it always beats our public deals.
+            Your code lands in your inbox too. It always beats our public deals.
           </p>
 
           <!-- Public codes reminder -->
@@ -83,7 +83,7 @@
               <span class="font-mono font-bold text-campaign tracking-wider">EASTER20</span>
               <span class="text-neutral-500">&</span>
               <span class="font-mono font-bold text-campaign tracking-wider">RESET20</span>
-              <span class="text-neutral-400">— 20% off</span>
+              <span class="text-neutral-400">· 20% off</span>
             </div>
           </div>
 
@@ -324,7 +324,7 @@
                   <div class="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-800">
                     <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">Want another crack?</p>
                     <p class="text-xs text-neutral-400 mb-3 leading-relaxed">
-                      Share your link. When a friend claims their prize through it, you unlock a second crack — a completely new draw. You can crack up to twice in 24 hours.
+                      Share your link. When a friend redeems their prize through it, you unlock a second crack. A completely new draw. You can crack up to twice in 24 hours.
                     </p>
                     <!-- Referral link display -->
                     <div class="flex items-center gap-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2.5 mb-3">
@@ -385,12 +385,12 @@
             <span class="text-campaign">They Win. You Win Again.</span>
           </h2>
           <p class="text-neutral-600 text-sm leading-relaxed max-w-md mx-auto">
-            After cracking your egg, you get a unique referral link. Share it — when a friend cracks their egg through your link, you unlock a brand new second draw. A completely fresh prize, no strings.
+            After cracking your egg, you get a unique referral link. Share it. When a friend redeems their prize through your link, you unlock a brand new second draw. A completely fresh prize, no strings.
           </p>
           <div class="grid grid-cols-3 gap-4 max-w-md mx-auto pt-2">
             <div class="text-center space-y-2">
               <div class="w-10 h-10 bg-campaign rounded-xl flex items-center justify-center mx-auto text-black font-clash font-bold">1</div>
-              <p class="text-xs text-neutral-500">Crack your egg — get your referral link</p>
+              <p class="text-xs text-neutral-500">Crack your egg. Get your referral link.</p>
             </div>
             <div class="text-center space-y-2">
               <div class="w-10 h-10 bg-campaign rounded-xl flex items-center justify-center mx-auto text-black font-clash font-bold">2</div>
@@ -398,7 +398,7 @@
             </div>
             <div class="text-center space-y-2">
               <div class="w-10 h-10 bg-campaign rounded-xl flex items-center justify-center mx-auto text-black font-clash font-bold">3</div>
-              <p class="text-xs text-neutral-500">Friend cracks → you get a second draw</p>
+              <p class="text-xs text-neutral-500">Friend redeems their prize. You unlock a second crack.</p>
             </div>
           </div>
           <a href="#crack" class="inline-block bg-campaign hover:bg-campaign-dark text-black font-clash font-semibold px-6 py-3 rounded-xl transition-colors text-sm mt-2">
@@ -438,7 +438,7 @@
             <span class="text-campaign"> Amazing Perks</span>
           </h2>
           <p class="text-neutral-400 max-w-lg mx-auto text-base">
-            Every egg hides a real discount — auto-applied at checkout. The rarer your prize, the bigger your edge.
+            Every egg hides a real discount, auto-applied at checkout. The rarer your prize, the bigger your edge.
           </p>
           <p class="text-neutral-600 text-xs max-w-md mx-auto mt-3">This vault can close at any time without announcement. If it's open, crack it now.</p>
         </div>
@@ -469,9 +469,7 @@
             <div class="text-4xl mb-2 z-10">🥚</div>
             <div class="font-clash text-2xl font-semibold text-purple-300 leading-tight mb-1 z-10">Free $5K</div>
             <div class="text-white font-clash text-base font-semibold z-10">2-Phase Account</div>
-            <div class="mt-auto pt-3 z-10">
-              <span class="text-xs font-bold bg-purple-500/20 border border-purple-500/30 text-purple-300 rounded-full px-3 py-1 uppercase tracking-wider">Ultra Rare</span>
-            </div>
+            <div class="mt-auto pt-3 z-10"></div>
           </div>
         </div>
 
@@ -487,7 +485,7 @@
                 And 20+ more prizes
               </div>
               <p class="text-neutral-400 text-sm mt-1.5 leading-relaxed max-w-sm">
-                Including dollar credits, discount bundles, free resets, entry discounts across all account sizes — every egg wins something real.
+                Including dollar credits, discount bundles, free resets, entry discounts across all account sizes. Every egg wins something real.
               </p>
             </div>
             <div class="flex-shrink-0 z-10 hidden sm:flex flex-col gap-2 items-end">
@@ -503,7 +501,7 @@
           </div>
         </div>
 
-        <p class="text-center text-xs text-neutral-600 mt-10">Every egg beats the public 20% floor — your prize is drawn the moment you crack. This vault closes without notice.</p>
+        <p class="text-center text-xs text-neutral-600 mt-10">Every egg beats the public 20% floor. Your prize is drawn the moment you crack. This vault closes without notice.</p>
       </Container>
     </section>
 
@@ -571,7 +569,7 @@ const tierLegend = [
 const faqs = [
   {
     q: 'How long is this available?',
-    a: 'This is an Easter goodies vault — it can close at any time without announcement. There is no countdown, no scheduled end date. If the vault is open when you arrive, crack your egg immediately. Once it closes, it\'s gone.',
+    a: 'This is an Easter goodies vault. It can close at any time without announcement. There is no countdown, no scheduled end date. If the vault is open when you arrive, crack your egg immediately. Once it closes, it\'s gone.',
   },
   {
     q: 'Is this free to enter?',
@@ -579,15 +577,15 @@ const faqs = [
   },
   {
     q: 'How many times can I crack an egg?',
-    a: 'You get two cracks per 24-hour window per email address — your first crack when you enter, and a second crack when someone you referred claims their prize.',
+    a: 'You get two cracks per 24-hour window per email address. Your first crack when you enter, and a second crack unlocked when someone you referred redeems their prize.',
   },
   {
     q: 'When do I get my second crack?',
-    a: 'Your second crack is unlocked when someone you referred actually claims their prize (clicks "Redeem Now" in their email). You\'ll receive a notification email the moment that happens — head back to the page and crack again.',
+    a: 'Your second crack is unlocked when someone you referred redeems their prize by clicking "Redeem Now" in their email. You\'ll receive a notification email the moment that happens. Head back to the page and crack again.',
   },
   {
     q: 'How long do prize codes last?',
-    a: 'Most codes expire 24 hours after you crack your egg — so redeem quickly. Reset discount codes are an exception: they are valid for 7 days, giving you time to decide when to restart your challenge.',
+    a: 'Most codes expire 24 hours after you crack your egg, so redeem quickly. Reset discount codes are an exception: they are valid for 7 days, giving you time to decide when to restart your challenge.',
   },
   {
     q: 'What happens if I don\'t use my code in time?',
@@ -595,7 +593,7 @@ const faqs = [
   },
   {
     q: 'Can I share my referral link before I crack?',
-    a: 'You receive your referral link after you crack your egg. Share it with friends — when they claim their prize through your link, you get a second draw.',
+    a: 'You receive your referral link after you crack your egg. Share it with friends. When they redeem their prize through your link, you get a second crack.',
   },
   {
     q: 'Is the prize draw random?',
