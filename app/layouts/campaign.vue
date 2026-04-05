@@ -7,7 +7,7 @@
           <div v-for="i in 10" :key="i" class="banner-item flex items-center w-fit">
             <div class="font-clash flex items-center gap-6 md:gap-12 py-1">
               <div class="tracking-wide uppercase text-black font-semibold text-xs flex items-center gap-2">
-                ✦ CRACK YOUR EGG — EVERYONE WINS SOMETHING — LIMITED EGGS REMAINING
+                ✦ HATCH A CHANCE — EVERYONE WINS SOMETHING — LIMITED EGGS REMAINING
               </div>
               <span class="text-black/40">✦</span>
               <div class="tracking-wide uppercase text-black font-semibold text-xs flex items-center gap-2">
@@ -34,7 +34,7 @@
                 href="#crack"
                 class="bg-campaign hover:bg-campaign-dark text-black font-clash font-semibold text-sm px-4 py-2 rounded-xl transition-colors"
               >
-                Crack My Egg 🥚
+                Hatch a Chance 🥚
               </a>
             </div>
           </div>

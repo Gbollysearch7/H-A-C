@@ -110,8 +110,8 @@
                 v-if="state === 'gate'"
                 class="relative rounded-3xl overflow-hidden border border-white/10 bg-neutral-900 shadow-[0_0_80px_rgba(234,179,8,0.15)]"
               >
-                <!-- Blurred prize card underneath -->
-                <div class="px-6 py-8 blur-md select-none pointer-events-none" aria-hidden="true">
+                <!-- Blurred prize card underneath — height drives the card size -->
+                <div class="px-6 py-12 blur-md select-none pointer-events-none min-h-[560px]" aria-hidden="true">
                   <div class="text-center space-y-4">
                     <div class="inline-block bg-campaign/20 text-campaign text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       Very Rare
@@ -130,12 +130,12 @@
                 </div>
 
                 <!-- Overlay with egg + form -->
-                <div class="absolute inset-0 flex flex-col items-center justify-center bg-neutral-900/80 backdrop-blur-sm px-4 sm:px-6 py-6 sm:py-8">
+                <div class="absolute inset-0 flex flex-col items-center justify-center bg-neutral-900/80 backdrop-blur-sm px-6 sm:px-8 py-10 sm:py-12">
 
                   <!-- Animated egg -->
-                  <div class="mb-5 cursor-pointer" @click="wiggleEgg">
+                  <div class="mb-6 cursor-pointer" @click="wiggleEgg">
                     <div :class="['transition-transform', isWiggling ? 'egg-wiggle' : '']">
-                      <svg viewBox="0 0 200 240" class="w-28 h-36 animate-egg-float animate-egg-glow drop-shadow-[0_0_30px_rgba(234,179,8,0.4)]">
+                      <svg viewBox="0 0 200 240" class="w-32 h-40 animate-egg-float animate-egg-glow drop-shadow-[0_0_30px_rgba(234,179,8,0.4)]">
                         <defs>
                           <radialGradient id="eggG" cx="35%" cy="30%" r="70%">
                             <stop offset="0%" stop-color="#fef08a" />
@@ -155,11 +155,11 @@
                     </div>
                   </div>
 
-                  <p class="font-clash text-base font-semibold text-white mb-1">Your prize is waiting inside</p>
-                  <p class="text-neutral-400 text-xs mb-5 text-center">Enter your email to crack it open</p>
+                  <p class="font-clash text-lg font-semibold text-white mb-2">Your prize is waiting inside</p>
+                  <p class="text-neutral-400 text-sm mb-7 text-center">Enter your email to crack it open</p>
 
                   <!-- Email form -->
-                  <form @submit.prevent="submitCrack" class="w-full space-y-3">
+                  <form @submit.prevent="submitCrack" class="w-full space-y-4">
                     <input
                       v-model="email"
                       type="email"
@@ -167,7 +167,7 @@
                       autocomplete="email"
                       required
                       :disabled="loading"
-                      class="w-full bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-600 rounded-xl px-4 py-3 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-campaign/50 focus:border-campaign transition-all text-sm disabled:opacity-50"
+                      class="w-full bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-600 rounded-xl px-4 py-3.5 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-campaign/50 focus:border-campaign transition-all text-sm disabled:opacity-50"
                     />
                     <p v-if="emailError" class="text-red-500 text-xs -mt-1">{{ emailError }}</p>
 
@@ -187,14 +187,14 @@
                     </label>
                     <p v-if="gdprError" class="text-red-500 text-xs">{{ gdprError }}</p>
 
-                    <Button variant="campaign" size="lg" type="submit" :disabled="loading" class="w-full justify-center">
-                      <span v-if="!loading">Crack My Egg 🥚</span>
+                    <Button variant="campaign" size="lg" type="submit" :disabled="loading" class="w-full justify-center py-4 text-base">
+                      <span v-if="!loading">Hatch a Chance 🥚</span>
                       <span v-else class="flex items-center gap-2">
                         <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
                           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                         </svg>
-                        Cracking…
+                        Hatching…
                       </span>
                     </Button>
 

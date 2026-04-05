@@ -53,7 +53,7 @@ export async function getSegment(email: string): Promise<{
 }> {
   const config = useRuntimeConfig()
 
-  const supabaseUrl = config.supabaseUrl || 'https://qbbqlnldleqobkymeudk.supabase.co'
+  const supabaseUrl = config.supabaseUrl
   const supabaseKey = config.supabaseServiceRoleKey as string | undefined
 
   if (!supabaseKey) {

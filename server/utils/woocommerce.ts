@@ -22,7 +22,7 @@ export async function createWooCoupon(
 ): Promise<{ id: number; code: string }> {
   const config = useRuntimeConfig()
 
-  const supabaseUrl = config.supabaseUrl || 'https://qbbqlnldleqobkymeudk.supabase.co'
+  const supabaseUrl = config.supabaseUrl
   const supabaseKey = config.supabaseServiceRoleKey
 
   if (!supabaseKey) {
