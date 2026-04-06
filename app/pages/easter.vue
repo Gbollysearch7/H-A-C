@@ -378,31 +378,31 @@
       <Container>
         <div class="max-w-2xl mx-auto text-center space-y-5">
           <div class="inline-flex items-center gap-2 bg-campaign/10 border border-campaign/30 rounded-full px-4 py-1.5 text-xs font-semibold text-campaign uppercase tracking-wider">
-            <IconEgg class="size-4" /> Earn a Second Crack
+            <IconEgg class="size-4" /> Keep Cracking
           </div>
           <h2 class="font-clash text-2xl md:text-3xl font-semibold text-black">
-            Share Your Link.<br/>
-            <span class="text-campaign">They Win. You Win Again.</span>
+            Redeem. Refer. Repeat.<br/>
+            <span class="text-campaign">Every Win Unlocks Another.</span>
           </h2>
           <p class="text-neutral-600 text-sm leading-relaxed max-w-md mx-auto">
-            After cracking your egg, you get a unique referral link. Share it. When a friend redeems their prize through your link, you unlock a brand new second draw. A completely fresh prize, no strings.
+            Every time you redeem a prize, you unlock a fresh crack. Refer a friend and when they redeem, you get one too. There is no hard limit — the loop continues as long as you keep playing.
           </p>
           <div class="grid grid-cols-3 gap-4 max-w-md mx-auto pt-2">
             <div class="text-center space-y-2">
               <div class="w-10 h-10 bg-campaign rounded-xl flex items-center justify-center mx-auto text-black font-clash font-bold">1</div>
-              <p class="text-xs text-neutral-500">Crack your egg. Get your referral link.</p>
+              <p class="text-xs text-neutral-500">Crack your egg. Win a real prize.</p>
             </div>
             <div class="text-center space-y-2">
               <div class="w-10 h-10 bg-campaign rounded-xl flex items-center justify-center mx-auto text-black font-clash font-bold">2</div>
-              <p class="text-xs text-neutral-500">Share it via WhatsApp, Discord, or X</p>
+              <p class="text-xs text-neutral-500">Redeem your prize or refer a friend who redeems.</p>
             </div>
             <div class="text-center space-y-2">
               <div class="w-10 h-10 bg-campaign rounded-xl flex items-center justify-center mx-auto text-black font-clash font-bold">3</div>
-              <p class="text-xs text-neutral-500">Friend redeems their prize. You unlock a second crack.</p>
+              <p class="text-xs text-neutral-500">Unlock a fresh crack. Repeat as many times as you like.</p>
             </div>
           </div>
           <a href="#crack" class="inline-block bg-campaign hover:bg-campaign-dark text-black font-clash font-semibold px-6 py-3 rounded-xl transition-colors text-sm mt-2">
-            Crack My Egg First →
+            Hatch a Chance →
           </a>
         </div>
       </Container>
@@ -577,11 +577,11 @@ const faqs = [
   },
   {
     q: 'How many times can I crack an egg?',
-    a: 'You get two cracks per 24-hour window per email address. Your first crack when you enter, and a second crack unlocked when someone you referred redeems their prize.',
+    a: 'There is no hard limit. You start with one free crack. Refer a friend and when they redeem their prize, you unlock a second crack. Every time you redeem a prize yourself, you unlock another crack. The loop continues as long as you keep redeeming.',
   },
   {
-    q: 'When do I get my second crack?',
-    a: 'Your second crack is unlocked when someone you referred redeems their prize by clicking "Redeem Now" in their email. You\'ll receive a notification email the moment that happens. Head back to the page and crack again.',
+    q: 'How do I unlock more cracks?',
+    a: 'Two ways. First, share your referral link — when a friend redeems their prize through your link, you get a new crack. Second, redeem any prize you win — every redemption unlocks a fresh crack for you. The more you play, the more you can win.',
   },
   {
     q: 'How long do prize codes last?',

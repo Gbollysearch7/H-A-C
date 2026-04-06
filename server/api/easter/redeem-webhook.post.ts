@@ -4,8 +4,8 @@
 // Secret: same as ADMIN_API_KEY env var
 
 import { createHmac, timingSafeEqual } from 'crypto'
-import { creditReferralOnRedemption } from '../../utils/db'
-import { sendReferralCreditEmail } from '../../utils/email'
+import { creditReferralOnRedemption, creditRedemptionCrack } from '../../utils/db'
+import { sendReferralCreditEmail, sendRedemptionCrackEmail } from '../../utils/email'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
@@ -40,14 +40,20 @@ export default defineEventHandler(async (event) => {
     // Only process HATCH- campaign coupons
     if (!code.startsWith('HATCH-')) continue
 
-    // Credit the referrer (if this person was referred)
     if (billingEmail) {
+      // Credit the referrer (if this person was referred)
       const referrerEmail = await creditReferralOnRedemption(billingEmail).catch(() => null)
       if (referrerEmail) {
         sendReferralCreditEmail(referrerEmail).catch(err =>
           console.error('[Webhook] Referral credit email failed:', err)
         )
       }
+
+      // Credit the redeemer themselves — redeeming unlocks a new crack
+      await creditRedemptionCrack(billingEmail).catch(() => null)
+      sendRedemptionCrackEmail(billingEmail).catch(err =>
+        console.error('[Webhook] Redemption crack email failed:', err)
+      )
     }
   }
 

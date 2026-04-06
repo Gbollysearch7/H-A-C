@@ -375,6 +375,47 @@ export async function sendReferralCreditEmail(referrerEmail: string) {
   }).catch(err => console.error('[Resend] Referral credit email failed:', err))
 }
 
+export async function sendRedemptionCrackEmail(email: string) {
+  const config = useRuntimeConfig()
+  if (!config.resendApiKey) return
+
+  const firstName = email.split('@')[0].split(/[._-]/)[0]
+  const displayName = firstName.charAt(0).toUpperCase() + firstName.slice(1)
+
+  await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.resendApiKey}` },
+    body: JSON.stringify({
+      from: config.resendFromEmail,
+      to: email,
+      subject: `You redeemed your prize — here's a fresh crack, ${displayName} 🥚`,
+      html: `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>New Crack Unlocked</title></head>
+<body style="margin:0;padding:0;background:#f0f1ff;font-family:Verdana,Geneva,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px 48px;">
+<table width="600" style="max-width:600px;background:#ffffff;">
+<tr><td style="background:#eab308;padding:40px 48px 44px;">
+  <h1 style="margin:0 0 16px;font-size:28px;font-weight:700;color:#000;line-height:1.2;">You redeemed.<br>Here's another crack, ${displayName}.</h1>
+  <p style="margin:0;font-size:15px;color:rgba(0,0,0,0.65);line-height:1.7;">Thanks for redeeming your prize. Every time you redeem, you unlock a fresh egg to crack. Head back and see what's inside this one.</p>
+</td></tr>
+<tr><td align="center" style="padding:36px 48px;">
+  <p style="font-size:32px;margin:0 0 24px;">🥚</p>
+  <table cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#eab308" style="border-radius:6px;">
+    <a href="https://hatch-a-chance.tradersyard.com/easter" target="_blank" style="display:inline-block;padding:16px 48px;font-size:16px;font-weight:700;color:#000;text-decoration:none;">Crack My New Egg &rarr;</a>
+  </td></tr></table>
+</td></tr>
+<tr><td style="padding:0 48px 32px;">
+  <p style="margin:0;font-size:14px;color:#86868b;line-height:1.7;">See you in the Yard,</p>
+  <p style="margin:4px 0 0;font-size:14px;font-weight:700;color:#1d1d1f;">The TradersYard Team</p>
+</td></tr>
+<tr><td style="background:#1d1d1f;padding:24px 48px;">
+  <p style="margin:0;font-size:10px;color:rgba(255,255,255,0.25);text-align:center;">&copy; 2026 TradersYard GmbH</p>
+</td></tr>
+</table></td></tr></table>
+</body></html>`,
+    }),
+  }).catch(err => console.error('[Resend] Redemption crack email failed:', err))
+}
+
 async function addToAudience(email: string, audienceId: string, apiKey: string) {
   try {
     await fetch(`https://api.resend.com/audiences/${audienceId}/contacts`, {

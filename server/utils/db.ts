@@ -252,6 +252,15 @@ export async function checkReferralCredit(referrerEmail: string): Promise<boolea
   return rows.length > 0
 }
 
+export async function creditRedemptionCrack(redeemerEmail: string): Promise<void> {
+  await restPost('referral_rewards', {
+    referrer_email: redeemerEmail,
+    referral_code: `REDEEM-${Date.now()}`,
+    status: 'credited',
+    credited_at: new Date().toISOString(),
+  })
+}
+
 export async function consumeReferralCredit(referrerEmail: string): Promise<boolean> {
   // Get oldest credited reward then mark used
   const rows = await restGet<{ id: number }>(
