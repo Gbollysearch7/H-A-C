@@ -67,13 +67,13 @@
 
           <!-- Headline -->
           <h1 class="font-clash text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-semibold text-white leading-tight">
-            One Crack.<br />
+            Two Free Cracks.<br />
             <span class="text-campaign">Everyone Wins Something.</span>
           </h1>
 
           <p class="text-base md:text-xl text-neutral-400 leading-relaxed max-w-2xl mx-auto px-2">
-            Enter your email, crack your Easter egg, and instantly reveal your prize.
-            Your code lands in your inbox too. It always beats our public deals.
+            Enter your email and crack two Easter eggs. Every prize code lands in your inbox instantly.
+            Redeem a code or refer a friend who redeems — and unlock another crack.
           </p>
 
           <!-- Public codes reminder -->
@@ -577,11 +577,11 @@ const faqs = [
   },
   {
     q: 'How many times can I crack an egg?',
-    a: 'There is no hard limit. You start with one free crack. Refer a friend and when they redeem their prize, you unlock a second crack. Every time you redeem a prize yourself, you unlock another crack. The loop continues as long as you keep redeeming.',
+    a: 'Everyone gets two free cracks just for entering. You earn more by either referring a friend who redeems their prize, or by redeeming a prize code yourself. Every redemption — yours or a referred friend\'s — unlocks one more crack.',
   },
   {
     q: 'How do I unlock more cracks?',
-    a: 'Two ways. First, share your referral link — when a friend redeems their prize through your link, you get a new crack. Second, redeem any prize you win — every redemption unlocks a fresh crack for you. The more you play, the more you can win.',
+    a: 'Two ways. First, share your referral link — when that friend redeems their prize, you get a new crack. Second, redeem any prize code you\'ve already won — that also unlocks a fresh crack. You\'ll receive an email the moment a new crack becomes available.',
   },
   {
     q: 'How long do prize codes last?',

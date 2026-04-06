@@ -4,7 +4,7 @@
 // Secret: same as ADMIN_API_KEY env var
 
 import { createHmac, timingSafeEqual } from 'crypto'
-import { creditReferralOnRedemption, creditRedemptionCrack } from '../../utils/db'
+import { creditReferralOnRedemption, addEarnedCrack } from '../../utils/db'
 import { sendReferralCreditEmail, sendRedemptionCrackEmail } from '../../utils/email'
 
 export default defineEventHandler(async (event) => {
@@ -41,16 +41,17 @@ export default defineEventHandler(async (event) => {
     if (!code.startsWith('HATCH-')) continue
 
     if (billingEmail) {
-      // Credit the referrer (if this person was referred)
+      // Credit the referrer if this person was referred — they earn a new crack
       const referrerEmail = await creditReferralOnRedemption(billingEmail).catch(() => null)
       if (referrerEmail) {
+        await addEarnedCrack(referrerEmail).catch(() => null)
         sendReferralCreditEmail(referrerEmail).catch(err =>
           console.error('[Webhook] Referral credit email failed:', err)
         )
       }
 
-      // Credit the redeemer themselves — redeeming unlocks a new crack
-      await creditRedemptionCrack(billingEmail).catch(() => null)
+      // Credit the redeemer themselves — redeeming always unlocks a new crack
+      await addEarnedCrack(billingEmail).catch(() => null)
       sendRedemptionCrackEmail(billingEmail).catch(err =>
         console.error('[Webhook] Redemption crack email failed:', err)
       )

@@ -244,36 +244,70 @@ export async function creditReferralOnRedemption(referredEmail: string): Promise
   return rows[0]?.referrer_email ?? null
 }
 
-export async function checkReferralCredit(referrerEmail: string): Promise<boolean> {
-  const rows = await restGet(
-    'referral_rewards',
-    `referrer_email=eq.${encodeURIComponent(referrerEmail)}&status=eq.credited&select=id&limit=1`
+// ---- Egg credits system -----------------------------------------------------
+// Everyone starts with 2 free cracks.
+// +1 crack when a referred friend redeems their prize.
+// +1 crack when you yourself redeem a prize code.
+
+export async function getEggCredits(email: string): Promise<{ earned: number; used: number }> {
+  const rows = await restGet<{ credits_earned: number; credits_used: number }>(
+    'egg_credits',
+    `email=eq.${encodeURIComponent(email)}&select=credits_earned,credits_used&limit=1`
   )
-  return rows.length > 0
+  if (rows.length === 0) return { earned: 2, used: 0 }
+  return { earned: rows[0].credits_earned, used: rows[0].credits_used }
 }
 
-export async function creditRedemptionCrack(redeemerEmail: string): Promise<void> {
-  await restPost('referral_rewards', {
-    referrer_email: redeemerEmail,
-    referral_code: `REDEEM-${Date.now()}`,
-    status: 'credited',
-    credited_at: new Date().toISOString(),
+export async function hasAvailableCrack(email: string): Promise<boolean> {
+  const { earned, used } = await getEggCredits(email)
+  return used < earned
+}
+
+export async function consumeCrack(email: string): Promise<boolean> {
+  const existing = await restGet<{ credits_earned: number; credits_used: number }>(
+    'egg_credits',
+    `email=eq.${encodeURIComponent(email)}&select=credits_earned,credits_used&limit=1`
+  )
+
+  if (existing.length === 0) {
+    await restPost('egg_credits', {
+      email,
+      credits_earned: 2,
+      credits_used: 1,
+      updated_at: new Date().toISOString(),
+    })
+    return true
+  }
+
+  const { credits_earned, credits_used } = existing[0]
+  if (credits_used >= credits_earned) return false
+
+  await restPatch('egg_credits', `email=eq.${encodeURIComponent(email)}`, {
+    credits_used: credits_used + 1,
+    updated_at: new Date().toISOString(),
   })
+  return true
 }
 
-export async function consumeReferralCredit(referrerEmail: string): Promise<boolean> {
-  // Get oldest credited reward then mark used
-  const rows = await restGet<{ id: number }>(
-    'referral_rewards',
-    `referrer_email=eq.${encodeURIComponent(referrerEmail)}&status=eq.credited&select=id&order=credited_at.asc&limit=1`
+export async function addEarnedCrack(email: string): Promise<void> {
+  const existing = await restGet<{ credits_earned: number }>(
+    'egg_credits',
+    `email=eq.${encodeURIComponent(email)}&select=credits_earned&limit=1`
   )
-  if (rows.length === 0) return false
-  const updated = await restPatch(
-    'referral_rewards',
-    `id=eq.${rows[0].id}`,
-    { status: 'used', used_at: new Date().toISOString() }
-  )
-  return updated.length > 0
+
+  if (existing.length === 0) {
+    await restPost('egg_credits', {
+      email,
+      credits_earned: 3,
+      credits_used: 0,
+      updated_at: new Date().toISOString(),
+    })
+  } else {
+    await restPatch('egg_credits', `email=eq.${encodeURIComponent(email)}`, {
+      credits_earned: existing[0].credits_earned + 1,
+      updated_at: new Date().toISOString(),
+    })
+  }
 }
 
 export async function flagAbuseAttempt(

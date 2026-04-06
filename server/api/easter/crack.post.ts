@@ -11,17 +11,15 @@ import {
   flagAbuseAttempt,
   createReferralCode,
   linkReferral,
-  checkReferralCredit,
-  consumeReferralCredit,
+  hasAvailableCrack,
+  consumeCrack,
 } from '../../utils/db'
-import { sendReferralCreditEmail } from '../../utils/email'
 
 interface CrackBody {
   email: string
   fingerprint: string
   gdpr_consent: boolean
-  ref?: string          // referral code from ?ref= param
-  is_referral_crack?: boolean  // true when using their earned second crack
+  ref?: string
 }
 
 export default defineEventHandler(async (event) => {
@@ -66,23 +64,24 @@ export default defineEventHandler(async (event) => {
 
   if (isFingerprintAbuse) {
     await flagAbuseAttempt(emailNormalized, fingerprintHash, ipHash, 'fingerprint_mismatch').catch(() => {})
-    return { prize: null, error: "You've already cracked your egg! Check your inbox." }
+    return { prize: null, error: "You've already cracked your egg! Check your inbox for your prize codes." }
   }
 
-  if (isDuplicate) {
-    // Allow if they have a referral credit earned (second crack)
-    if (body.is_referral_crack) {
-      const hasCredit = await checkReferralCredit(emailNormalized)
-      if (!hasCredit) {
-        return { prize: null, error: "No second crack available yet. Share your link to earn one!" }
-      }
-      // Consume the credit atomically before proceeding
-      const consumed = await consumeReferralCredit(emailNormalized)
-      if (!consumed) {
-        return { prize: null, error: "No second crack available yet. Share your link to earn one!" }
-      }
-    } else {
-      return { prize: null, error: "You've already used your crack for today. Your prize code is in your inbox — check it there. Share your referral link to unlock a second crack!" }
+  // Check egg credits — everyone gets 2 free, more earned via referrals and redemptions
+  const canCrack = await hasAvailableCrack(emailNormalized)
+  if (!canCrack) {
+    return {
+      prize: null,
+      error: "You've used all your cracks for now. Redeem a prize code to unlock another crack, or share your referral link so a friend can redeem and earn you one.",
+    }
+  }
+
+  // Consume one crack credit atomically
+  const consumed = await consumeCrack(emailNormalized)
+  if (!consumed) {
+    return {
+      prize: null,
+      error: "You've used all your cracks for now. Redeem a prize code to unlock another crack.",
     }
   }
 

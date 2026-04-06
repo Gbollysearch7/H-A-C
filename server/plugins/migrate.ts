@@ -81,6 +81,15 @@ export default defineNitroPlugin(async () => {
     await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_referral_referrer ON referral_rewards(referrer_email)`)
     await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_referral_referred ON referral_rewards(referred_email)`)
 
+    await db.unsafe(`
+      CREATE TABLE IF NOT EXISTS egg_credits (
+        email           VARCHAR(255) PRIMARY KEY,
+        credits_earned  INTEGER NOT NULL DEFAULT 2,
+        credits_used    INTEGER NOT NULL DEFAULT 0,
+        updated_at      TIMESTAMPTZ DEFAULT NOW()
+      )
+    `)
+
     // Seed prize inventory (safe — ON CONFLICT DO NOTHING)
     await db.unsafe(`
       INSERT INTO prize_inventory (prize_id, prize_name, segment, total_inventory, remaining_inventory, active) VALUES
